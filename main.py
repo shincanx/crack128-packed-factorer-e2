@@ -310,7 +310,6 @@ def factor_all(values):
 
 def main():
     in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     name = None
     data = None
     if os.path.isdir(in_dir):
@@ -328,9 +327,11 @@ def main():
     solved = dict(zip(uniq, factor_all(uniq)))
     text = "\n".join(solved[v] for v in values) + "\n"
     if name is not None:
-        out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, out_name), "w") as fh:
+        base = os.path.basename(name)
+        out_name = base[:-3] + ".out" if base.endswith(".in") else base + ".out"
+        os.environ.setdefault("MAKEFUN_OUTPUT_DIR", "/output")
+        os.makedirs(os.environ["MAKEFUN_OUTPUT_DIR"], exist_ok=True)
+        with open(os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], out_name), "w") as fh:
             fh.write(text)
     else:
         sys.stdout.write(text)
